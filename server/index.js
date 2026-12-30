@@ -1,3 +1,4 @@
+import "dotenv/config";
 import express from "express";
 import cookieSession from "cookie-session";
 import rateLimit from "express-rate-limit";
@@ -12,9 +13,8 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 const port = Number(process.env.PORT || 3000);
-const isAmvera = process.env.AMVERA === "1";
 const publicDir = path.resolve(__dirname, "../dist");
-const dbPath = process.env.DB_PATH || (isAmvera ? "/data/emailhub.sqlite" : path.resolve(process.cwd(), "emailhub.sqlite"));
+const dbPath = process.env.DB_PATH || "/data/emailhub.sqlite";
 
 fs.mkdirSync(path.dirname(dbPath), { recursive: true });
 const db = new Database(dbPath);
@@ -62,7 +62,7 @@ app.use(cookieSession({
   maxAge: 14 * 24 * 60 * 60 * 1000,
   httpOnly: true,
   sameSite: "lax",
-  secure: isAmvera
+  secure: process.env.COOKIE_SECURE !== "false"
 }));
 
 const accountTable = db.prepare("SELECT id, email, last_checked, created_at FROM accounts ORDER BY created_at ASC");
@@ -520,6 +520,6 @@ app.use((req, res) => {
 
 app.listen(port, "0.0.0.0", () => {
   console.log("Email Hub listening on 0.0.0.0:" + port);
-  if (isAmvera && !process.env.SESSION_SECRET) console.warn("Set SESSION_SECRET in Amvera secrets.");
-  if (isAmvera && !encryptionKey) console.warn("Set TOKEN_ENCRYPTION_KEY before connecting Gmail accounts.");
+  if (!process.env.SESSION_SECRET) console.warn("Set SESSION_SECRET before exposing this app publicly.");
+  if (!encryptionKey) console.warn("Set TOKEN_ENCRYPTION_KEY before connecting Gmail accounts.");
 });
