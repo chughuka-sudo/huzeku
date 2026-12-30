@@ -211,7 +211,7 @@ button:disabled { opacity: .55; cursor: not-allowed; }
   .settings-card { align-items: flex-start; flex-wrap: wrap; padding: 13px; gap: 10px; }
   .settings-copy { width: calc(100% - 55px); flex: unset; }
   .settings-card > button,.settings-status { margin-left: 52px; }
-  .mobile-nav { position: fixed; z-index: 30; right: 0; bottom: 0; left: 0; padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(4,1fr); gap: 3px; border-top: 1px solid rgba(255,255,255,.08); background: rgba(14,16,24,.96); backdrop-filter: blur(18px); }
+  .mobile-nav { position: fixed; z-index: 30; right: 0; bottom: 0; left: 0; padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(5,1fr); gap: 3px; border-top: 1px solid rgba(255,255,255,.08); background: rgba(14,16,24,.96); backdrop-filter: blur(18px); }
   .mobile-nav-item { min-height: 48px; padding: 5px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 0; border-radius: 11px; color: #7f8798; background: transparent; font-size: 8px; }
   .mobile-nav-item.active { color: #cbbcff; background: rgba(154,124,255,.12); }
   .mobile-nav-item .nav-icon { width: 19px; height: 19px; }
