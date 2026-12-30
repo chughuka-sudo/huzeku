@@ -15,24 +15,25 @@ Android-first installable PWA for reading several Gmail inboxes in one place, fi
 
 ## Run locally
 
-1. Install Node.js 22 or later.
-2. Copy .env.example to .env and set all required values.
+1. Install Node.js 20 or later.
+2. Copy .env.example to .env and set local values (use a strong APP_PASSWORD, SESSION_SECRET and a base64-encoded 32-byte TOKEN_ENCRYPTION_KEY).
 3. Run npm install.
-4. Run npm run dev for the Vite UI and npm start for the API in a second terminal.
+4. Run npm run dev for the Vite UI and npm start for the API in a second terminal. The local .env is loaded by dotenv; keep it untracked.
 
 The Google OAuth redirect URI must exactly match GOOGLE_REDIRECT_URI.
 
 ## Google Cloud setup
 
-1. Create or select a Google Cloud project.
-2. Enable the Gmail API.
-3. Configure the OAuth consent screen and add the Google accounts that will be used as test users while the app is in Testing.
-4. Create an OAuth Client ID of type Web application.
-5. Add the deployed callback URL to Authorized redirect URIs:
+1. Create a Google Cloud project and enable the Gmail API.
+2. Configure Google Auth Platform. For a personal integration, review Google's Personal use / External app options carefully: Personal mode is restricted to the single Google account that created the project, so it cannot connect 14 separate Gmail accounts.
+3. For 14 separate Gmail accounts, configure an External audience and add the 14 addresses as test users while testing. Note: Google says External apps in Testing that request Gmail scopes receive refresh tokens that expire after 7 days. That is unsuitable for a hands-off long-term setup.
+4. For a lasting personal deployment, consider moving the External app to In production. An unverified-app warning and a user cap can apply; the gmail.readonly scope is restricted and Google's verification rules still apply. Google lists personal-use exceptions, but app eligibility and review status are Google's decision. Do not treat “unverified” as equivalent to verified.
+5. Create an OAuth Client ID of type Web application.
+6. Add the deployed callback URL to Authorized redirect URIs:
    https://YOUR-AMVERA-DOMAIN/auth/google/callback
-6. Set GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and GOOGLE_REDIRECT_URI as Amvera secrets.
+7. Set GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and GOOGLE_REDIRECT_URI as Amvera secrets.
 
-The app requests gmail.readonly and userinfo.email only. Google may require additional consent-screen configuration or verification before unrestricted use.
+The app requests gmail.readonly and userinfo.email only. Gmail API read-only is a restricted scope. Google may require scope configuration, a warning acknowledgement, verification or additional review depending on the publishing mode and use case.
 
 ## Amvera deployment
 
@@ -40,8 +41,8 @@ The app requests gmail.readonly and userinfo.email only. Google may require addi
 2. Connect this GitHub repository using Amvera's Repository → GitHub integration.
 3. Keep the root directory as the project root. The amvera.yml file builds the Vite client and starts the Express server on port 3000.
 4. Enable the persistent storage mount at /data (already declared in amvera.yml).
-5. Add the secrets listed below in the Amvera Variables / Secrets section.
-6. Deploy, obtain the Amvera HTTPS domain, then update GOOGLE_REDIRECT_URI with that domain and save the same URL in the Google Cloud OAuth client.
+5. Add the environment variables listed below in the Amvera Variables / Secrets section. Do not set COOKIE_SECURE=false on the live service.
+6. Deploy, obtain the Amvera HTTPS domain, then set GOOGLE_REDIRECT_URI to that exact callback URL and add the same URL to the Google Cloud OAuth client.
 
 ### Required secrets
 
