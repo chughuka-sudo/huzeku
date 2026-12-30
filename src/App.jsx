@@ -161,7 +161,14 @@ function App() {
   }, [refreshSession, showNotice]);
 
   useEffect(() => {
-    if (authenticated) loadView();
+    if (!authenticated) return;
+    loadView();
+    if ("serviceWorker" in navigator && "PushManager" in window) {
+      navigator.serviceWorker.ready
+        .then((registration) => registration.pushManager.getSubscription())
+        .then((subscription) => setPushEnabled(Boolean(subscription)))
+        .catch(() => setPushEnabled(false));
+    }
   }, [authenticated, loadView]);
 
   const visibleMessages = useMemo(() => {
@@ -483,7 +490,7 @@ function App() {
       </main>
 
       <nav className="mobile-nav">
-        {navItems.filter((item) => item.id !== "settings").map((item) => {
+        {navItems.map((item) => {
           const Icon = item.icon;
           return <button key={item.id} className={"mobile-nav-item " + (view === item.id ? "active" : "")} onClick={(event) => { replayAnimation(event.currentTarget); setView(item.id); }}><Icon className="nav-icon" size={20} /><span>{item.label}</span></button>;
         })}
