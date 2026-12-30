@@ -270,7 +270,7 @@ app.get("/api/auth/google/start", requireAuth, (req, res) => {
     req.session.oauthState = state;
     const url = oauth.generateAuthUrl({
       access_type: "offline",
-      prompt: "consent",
+      prompt: "select_account consent",
       include_granted_scopes: true,
       state,
       scope: [
