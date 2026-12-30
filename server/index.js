@@ -14,7 +14,7 @@ const app = express();
 const port = Number(process.env.PORT || 3000);
 const isAmvera = process.env.AMVERA === "1";
 const publicDir = path.resolve(__dirname, "../dist");
-const dbPath = process.env.DB_PATH || "/data/emailhub.sqlite";
+const dbPath = process.env.DB_PATH || (isAmvera ? "/data/emailhub.sqlite" : path.resolve(process.cwd(), "emailhub.sqlite"));
 
 fs.mkdirSync(path.dirname(dbPath), { recursive: true });
 const db = new Database(dbPath);
@@ -311,7 +311,7 @@ app.get("/auth/google/callback", requireAuth, async (req, res) => {
     db.prepare(`
       INSERT INTO accounts (id, email, tokens, last_checked, created_at, updated_at)
       VALUES (?, ?, ?, ?, ?, ?)
-      ON CONFLICT(email) DO UPDATE SET tokens = excluded.tokens, updated_at = excluded.updated_at
+      ON CONFLICT(email) DO UPDATE SET tokens = excluded.tokens, last_checked = excluded.last_checked, updated_at = excluded.updated_at
     `).run(id, email, encryptText(JSON.stringify(mergedTokens)), now, now, now);
     return res.redirect("/?connected=1");
   } catch (error) {
@@ -394,11 +394,12 @@ app.get("/api/codes", requireAuth, async (_req, res) => {
       const summary = result.value.messages[i];
       const textParts = collectText(message.payload);
       const body = (textParts.plain || htmlToText(textParts.html)).slice(0, 12000);
+      const codeText = [summary.subject, summary.snippet, body].join("\\n");
       const context = [summary.subject, summary.from, summary.snippet, body].join(" ");
       if (!contextPattern.test(context)) continue;
       const found = [];
       let match;
-      while ((match = codePattern.exec(body)) !== null) {
+      while ((match = codePattern.exec(codeText)) !== null) {
         if (!found.includes(match[1])) found.push(match[1]);
         if (found.length >= 3) break;
       }
