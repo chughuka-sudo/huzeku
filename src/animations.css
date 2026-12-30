@@ -1,0 +1,67 @@
+/*
+  Selected motion effects from chughuka-sudo/Motion.by.Huzeku.
+  Original catalog: https://github.com/chughuka-sudo/Motion.by.Huzeku
+  Fade In, Toast In, Spinner and Drawer Left were adapted from the catalog's
+  CSS Animations Collection entries. Keep this attribution when editing.
+*/
+
+.animate-fade-in {
+  animation: fadeIn 0.6s ease forwards;
+}
+.animate-fade-in.duration-fast { animation-duration: 0.3s; }
+.animate-fade-in.delay-100 { animation-delay: 0.1s; opacity: 0; }
+.animate-fade-in.delay-200 { animation-delay: 0.2s; opacity: 0; }
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.animate-toast-in {
+  animation: toastIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+@keyframes toastIn {
+  from { opacity: 0; transform: translateX(100%); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid rgba(154, 124, 255, 0.2);
+  border-top-color: #9a7cff;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+.spinner.sm { width: 18px; height: 18px; border-width: 2px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.animate-drawer-left {
+  animation: drawerLeft 0.35s ease forwards;
+}
+@keyframes drawerLeft {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+
+/* Adapted from Awesome Mobile Taskbars in Motion.by.Huzeku. */
+@keyframes bounceScale {
+  0% { transform: scale(1); }
+  40% { transform: scale(0.5) translateY(5px); }
+  60% { transform: scale(1.2) translateY(-4px); }
+  100% { transform: scale(1) translateY(0); }
+}
+.is-bouncing .nav-icon {
+  animation: bounceScale 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in,
+  .animate-toast-in,
+  .animate-drawer-left,
+  .spinner,
+  .is-bouncing .nav-icon {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
